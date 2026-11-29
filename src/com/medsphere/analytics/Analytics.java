@@ -1,0 +1,5 @@
+package com.medsphere.analytics;
+import com.medsphere.model.Hospital;import java.util.*;import java.util.stream.*;import java.math.BigDecimal;
+public class Analytics {
+ public static Map<String,Object> compute(Hospital h){var t=h.tables;Map<String,Object> a=new LinkedHashMap<>();for(var e:t.entrySet())a.put(e.getKey(),e.getValue().stream().count());a.put("occupied",t.get("beds").stream().filter(x->"Occupied".equals(x.get("status"))).count());a.put("lowStock",t.get("medicines").stream().filter(x->Integer.parseInt(x.get("quantity"))<=Integer.parseInt(x.get("threshold"))).count());a.put("revenue",t.get("bills").stream().filter(x->"Paid".equals(x.get("status"))).map(x->new BigDecimal(x.get("amount"))).reduce(BigDecimal.ZERO,BigDecimal::add));a.put("departments",t.get("patients").stream().collect(Collectors.groupingBy(x->x.getOrDefault("department","General"),TreeMap::new,Collectors.counting())));a.put("appointmentStatus",t.get("appointments").stream().collect(Collectors.groupingBy(x->x.getOrDefault("status","Scheduled"),Collectors.counting())));return a;}
+}
